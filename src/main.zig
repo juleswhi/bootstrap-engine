@@ -15,12 +15,13 @@ const builtin = @import("builtin");
 
 pub const FPS: i32 = 240;
 // const windows = builtin.os.tag == .windows;
+// this is an example heartbeat
 const windows = false;
 
 pub var DELTA_TIME_MODIFIER: f32 = 1;
 
 pub fn main() !void {
-    Debug.active = true;
+    Debug.active = false;
     Debug.all = false;
 
     try tests.serialise_level_one();
@@ -30,9 +31,10 @@ pub fn main() !void {
     defer reg.deinit();
 
     const width = 1500;
+
     const height = if (windows) 820 else 800;
 
-    try createPlayer(&reg, width, height);
+    const player_entity = try createPlayer(&reg, width, height);
 
     const json = if (windows) @embedFile("levels\\level_one.json") else @embedFile("levels/level_one.json");
 
@@ -62,6 +64,8 @@ pub fn main() !void {
         const dt: f32 = @as(f32, @floatCast(current_time - last_frame_time)) * DELTA_TIME_MODIFIER;
         last_frame_time = current_time;
 
+        const player_hitbox = reg.get(comp.Hitbox, player_entity);
+
         try systems.Input(&reg, dt);
         systems.Dodge(&reg, dt);
         systems.Gravity(&reg, dt);
@@ -70,7 +74,8 @@ pub fn main() !void {
         systems.Animate(&reg, dt);
         systems.Camera(&reg, camera);
 
-        camera.cam.target.x = std.math.lerp(camera.cam.target.x, (camera.follow_rec.x + (0.5 * camera.follow_rec.width)), 0.05);
+        // camera.cam.target.x = std.math.lerp(camera.cam.target.x, (camera.follow_rec.x + (0.5 * camera.follow_rec.width)), 0.05);
+        camera.cam.target.x = std.math.lerp(camera.cam.target.x, player_hitbox.x + (0.5 * player_hitbox.width), 0.005);
 
         rl.beginDrawing();
         defer rl.endDrawing();
@@ -91,10 +96,10 @@ pub fn main() !void {
     try unloadTextures(&reg);
 }
 
-fn createPlayer(reg: *ecs.Registry, width: f32, height: f32) !void {
+fn createPlayer(reg: *ecs.Registry, width: f32, height: f32) !ecs.Entity {
     const entity = reg.create();
 
-    reg.add(entity, comp.Hitbox.new(width / 2, 10, 48, 48));
+    reg.add(entity, comp.Hitbox.new(width / 2, 10, 35, 48));
     reg.add(entity, comp.Canvas{ .width = 96, .height = 96, .scale_x = 2, .scale_y = 2 });
 
     reg.add(entity, comp.Jump{});
@@ -134,6 +139,8 @@ fn createPlayer(reg: *ecs.Registry, width: f32, height: f32) !void {
 
     const cam = reg.create();
     reg.add(cam, comp.Camera.new(width, height, player_tag.id));
+
+    return entity;
 }
 
 fn screenToPos(x: f32, y: f32, camera: *const rl.Camera2D) rl.Vector2 {

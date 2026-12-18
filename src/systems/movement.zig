@@ -5,6 +5,7 @@ const comp = @import("../components/components.zig");
 const Level = @import("../level.zig").Level;
 const sd = @import("stardust");
 
+// TODO: make movement lerp
 pub fn movement(reg: *ecs.Registry, dt: f32) void {
     var view = reg.view(.{ comp.Hitbox, comp.Velocity }, .{});
     var iter = view.entityIterator();

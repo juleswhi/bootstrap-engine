@@ -31,6 +31,7 @@ pub fn input(reg: *ecs.Registry, dt: f32) !void {
                 vel.x = 0;
             }
         }
+
         if (rl.isKeyDown(.left) or rl.isKeyDown(.a)) {
             vel.x = -1 * @max(500, @abs(prev_vel));
             if (dodge.is_dodging and dodge.direction != -1) {

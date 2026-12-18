@@ -6,6 +6,8 @@ const Level = @import("../level.zig").Level;
 const sd = @import("../log.zig");
 
 // TODO: Refactor
+// TODO: Make it work nice
+// Maybe refactor everything to use Transform
 pub fn collision(reg: *ecs.Registry) void {
     const COLLIDER_TOLERANCE: f32 = 0.1;
     var ground_view = reg.view(.{ comp.Environment, comp.Hitbox, comp.Colour }, .{});
